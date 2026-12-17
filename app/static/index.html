@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <meta name="description" content="Aegis is a Python project exploring local AI agents and tool use.">
+  <title>Aegis — AI Operations Agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Aegis home">AEGIS<span>.</span></a>
+      <div class="header-label">PERSONAL PROJECT <span>·</span> SEPT 2026</div>
+      <a class="header-link" href="/docs">API DOCS <span>↗</span></a>
+    </header>
+
+    <main>
+      <section class="project-intro">
+        <div class="kicker"><span class="rule"></span> PYTHON &nbsp;·&nbsp; OLLAMA &nbsp;·&nbsp; QWEN3 &nbsp;·&nbsp; FASTAPI</div>
+        <h1>A local AI agent<br>for <em>everyday operations.</em></h1>
+        <div class="intro-bottom">
+          <p>Aegis is an experiment in giving a language model a small set of useful tools. Ask about a sample order or a calculation; the agent decides when to call Python functions and uses their results in its reply.</p>
+          <div class="project-index"><span>PROJECT</span><b>01 / 01</b></div>
+        </div>
+      </section>
+
+      <section class="workbench" aria-label="Try the Aegis agent">
+        <div class="workbench-heading"><div><span class="orange-square"></span><b>TRY THE AGENT</b><span class="subheading">A live request to the local model</span></div><span class="model-tag">OLLAMA / QWEN3:4B</span></div>
+        <div class="chat" id="conversation" aria-live="polite">
+          <div class="agent-note" id="welcome"><span class="note-mark">A</span><p><b>Aegis</b><br>Try a sample prompt, or write your own. The order records are mock data included with the project.</p></div>
+          <div class="prompts" id="suggestions">
+            <button type="button" data-prompt="What is the status of order 1002?">Check order 1002 <span>↗</span></button>
+            <button type="button" data-prompt="What is 250 multiplied by 18?">Calculate 250 × 18 <span>↗</span></button>
+          </div>
+        </div>
+        <form class="composer" id="chat-form">
+          <label class="visually-hidden" for="message-input">Message Aegis</label>
+          <textarea id="message-input" rows="1" maxlength="2000" placeholder="Ask Aegis something…"></textarea>
+          <div class="composer-actions"><span>Enter to send <i>·</i> Runs on your local Ollama model</span><button id="send-btn" type="submit">SEND <span>↗</span></button></div>
+        </form>
+        <p class="fine-print">Responses may be inaccurate. Verify information before using it to make decisions.</p>
+      </section>
+
+      <section class="project-notes">
+        <article><span class="note-number">01</span><h2>What it does</h2><p>FastAPI serves this page and a chat endpoint. The agent uses Ollama and can call an order lookup or a restricted arithmetic evaluator.</p></article>
+        <article><span class="note-number">02</span><h2>How it is built</h2><p>Python functions are exposed as tools to Qwen3. The calculator parses a limited set of arithmetic operations; it does not use <code>eval</code>.</p></article>
+        <article><span class="note-number">03</span><h2>Current scope</h2><p>Orders are hard-coded demo records. This version has no database, LangGraph workflow, authentication, or production integrations.</p></article>
+      </section>
+    </main>
+
+    <footer><span>AEGIS <b>·</b> BUILT WITH PYTHON</span><a href="/health">API HEALTH ↗</a></footer>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
+
