@@ -1,53 +1,69 @@
 # Aegis
 
-**A local AI agent for small operations tasks.** Aegis is a Python project for exploring how an LLM can call tools: it can look up one of three example orders, evaluate basic arithmetic, and return a natural language answer through a small web interface.
+Aegis is a small Python chatbot that can look up a few example orders and do basic arithmetic. I built it to learn how an LLM can call Python functions as tools. It runs locally with Ollama and has a small browser interface served by FastAPI.
 
-The model runs through [Ollama](https://ollama.com/) on your computer. The order data is sample data stored in Python; this is a learning project, not a live support system.
+The orders are sample data in `tools.py`. They are not connected to a store or order system.
 
-## Stack
+## Try it
 
-- Python and FastAPI for the API and web server
-- Ollama with `qwen3:4b` for local inference
-- Python functions for order lookup and arithmetic
-- Plain HTML, CSS, and JavaScript for the chat page
+Example questions:
 
-This version does not use LangGraph, PostgreSQL, Docker, or a retrieval system. Those would be separate additions, not current features.
+```text
+What is the status of order 1002?
+What is 250 multiplied by 18?
+Can you check order 9000?
+```
 
-## Run it
+Order `1002` is a sample delayed phone order. Order `9000` is not in the sample data, so the lookup tool returns an error. A calculation such as `250 * 18` returns `4500`. The assistant's wording can vary.
 
-You need Python 3.10 or later and [Ollama](https://ollama.com/) installed. Pull the model once:
+## Run locally
+
+You need Python 3.10 or later and [Ollama](https://ollama.com/) installed. Pull the model:
 
 ```bash
 ollama pull qwen3:4b
 ```
 
-Create and activate a virtual environment, then install the packages:
+From this project directory, create a virtual environment and install the dependencies:
 
 ```powershell
-# Windows PowerShell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-```bash
-# macOS / Linux
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+On macOS or Linux, activate the environment with `source .venv/bin/activate`.
 
-Start the app from the project directory:
+Start the app:
 
 ```bash
 python -m uvicorn app.main:app --reload
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) for the web page. Keep the terminal open while using it. Ollama needs to be running separately. The first answer can take longer while the model loads into memory.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Ollama needs to be running too. The first request can take a little longer while the model loads.
 
-## Try it
+## What happens when you send a message
 
-Use the buttons on the page, or send a request directly:
+The page sends the message to `POST /chat`. FastAPI checks that it is between 1 and 2,000 characters, then `agent.py` sends it and the tool definitions to Ollama. If the model asks to use a tool, Aegis runs `order_status` or `calculate` in Python and sends the result back to the model for its reply.
+
+```text
+Browser → FastAPI → Ollama
+                       ├─ reply directly
+                       └─ call Python tool → Ollama → reply
+```
+
+`order_status` looks up IDs `1001`, `1002`, and `1003` in a Python dictionary. `calculate` parses an arithmetic expression and supports `+`, `-`, `*`, `/`, and unary minus. It uses Python's AST parser rather than `eval`.
+
+## API
+
+| Method | Path | What it does |
+| --- | --- | --- |
+| `GET` | `/` | Opens the chat page |
+| `POST` | `/chat` | Gets an assistant response |
+| `GET` | `/health` | Checks that FastAPI is responding |
+| `GET` | `/docs` | Opens FastAPI's interactive API docs |
+
+Example request:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/chat \
@@ -55,29 +71,29 @@ curl -X POST http://127.0.0.1:8000/chat \
   -d '{"message":"What is the status of order 1002?"}'
 ```
 
-Sample order IDs: `1001`, `1002`, and `1003`. To use the interactive API docs, visit [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The `/health` endpoint only checks that FastAPI is responding; it does not check Ollama.
+Example response (the exact wording may differ):
 
-## Project files
-
-```text
-app/main.py       FastAPI routes
-app/static/       Web interface
-agent.py          Ollama conversation and tool dispatch
-calculate.py      Restricted arithmetic evaluator
-tools.py          Example order records and lookup
-service.py        Direct Ollama prompt helper
-examples/         Small command-line demos
+```json
+{"response":"Order 1002 is delayed."}
 ```
 
-## Known limitations
+The `/health` route only checks the web server. It does not check whether Ollama is available.
 
-- The order data is hard-coded and resets when the code changes; it is not connected to a database.
-- The agent handles one tool-calling round per request.
-- Ollama must be available locally, and the model name is set in `agent.py`.
-- There is no authentication, persistent chat history, or production monitoring.
-- A model may still make mistakes. Check its responses before acting on them.
+## Files
 
-## License
+```text
+app/main.py          FastAPI routes and request validation
+app/static/          Browser page, JavaScript, and CSS
+agent.py             Ollama setup and tool dispatch
+tools.py             Example orders and order lookup
+calculate.py         Restricted arithmetic tool
+service.py           Direct Ollama prompt helper
+examples/            Small command-line examples
+requirements.txt     Python dependencies
+```
 
-No license has been chosen for this project yet.
+The model name (`qwen3:4b`) and Ollama timeout (120 seconds) are set in `agent.py`.
 
+## What this version does not do
+
+There is no database, persistent chat history, login, or connection to a real order system. The agent handles one tool-calling round per request. Ollama must be available locally, and model answers can be wrong, so this is for learning and demonstration only. No license has been selected yet.
