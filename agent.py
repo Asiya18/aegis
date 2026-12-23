@@ -1,22 +1,34 @@
-"""Tool-enabled operations agent powered by Ollama."""
+"""Local order-support assistant powered by Ollama."""
 
 import ollama
 
-from calculate import calculate
-from tools import order_status
+from tools import (
+    check_return_eligibility,
+    order_status,
+    request_order_change,
+    request_return,
+)
 
 MODEL = "qwen3:4b"
-SYSTEM_PROMPT = """You are Aegis, a concise assistant for simple operations questions.
-Use order_status for questions about the example orders and calculate for arithmetic.
-Never invent order details. If a tool reports an error, explain it plainly.
-For other questions, be clear about what this small demo can and cannot do."""
+SYSTEM_PROMPT = """You are Aegis, the support assistant for a small online shop demo.
+Use the tools for order status, return eligibility, return requests, and order changes.
+Only give order facts returned by a tool. Ask for an order ID when one is needed.
+Return and change requests are demo records with status Pending review; never say a
+request is approved, completed, refunded, or changed. Explain when an order is not
+eligible and state the reason returned by the tool. The records are fictional.
+For questions outside this shop demo, say what you can help with."""
 
 client = ollama.Client(timeout=120)
-TOOL_FUNCTIONS = {"order_status": order_status, "calculate": calculate}
+TOOL_FUNCTIONS = {
+    "order_status": order_status,
+    "check_return_eligibility": check_return_eligibility,
+    "request_return": request_return,
+    "request_order_change": request_order_change,
+}
 
 
 def run_agent(user_message: str) -> str:
-    """Answer a message, calling the available tools when useful."""
+    """Answer a message, calling support tools when needed."""
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user_message},
