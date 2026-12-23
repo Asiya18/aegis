@@ -9,9 +9,9 @@ from pydantic import BaseModel, Field, field_validator
 from agent import run_agent
 
 app = FastAPI(
-    title="Aegis Operations Agent",
-    description="A local-first AI operations agent with order lookup and safe arithmetic tools.",
-    version="1.0.0",
+    title="Aegis Shop Support",
+    description="A local shop-support demo for order tracking, returns, and change requests.",
+    version="1.1.0",
 )
 WEB_ROOT = Path(__file__).parent / "static"
 app.mount("/static", StaticFiles(directory=WEB_ROOT), name="static")
