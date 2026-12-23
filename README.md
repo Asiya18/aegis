@@ -1,30 +1,29 @@
-# Aegis
+# Aegis Shop Support
 
-Aegis is a small Python chatbot that can look up a few example orders and do basic arithmetic. I built it to learn how an LLM can call Python functions as tools. It runs locally with Ollama and has a small browser interface served by FastAPI.
+Aegis is a local demo of an AI assistant for a small online shop. It can look up delivery details, check a 30-day return window, record a return request, and record a request to change an order before it ships.
 
-The orders are sample data in `tools.py`. They are not connected to a store or order system.
+The shop and customers are fictional. Requests stay in memory while the app is running; nothing is sent to a real store, carrier, or customer.
 
-## Try it
-
-Example questions:
+## Try these
 
 ```text
-What is the status of order 1002?
-What is 250 multiplied by 18?
-Can you check order 9000?
+Where is order AE-1042?
+Can I return order AE-1043?
+Please start a return for order AE-1043. The mug arrived chipped.
+Can you change the address on order AE-1044 to 18 Willow Lane, Portland?
 ```
 
-Order `1002` is a sample delayed phone order. Order `9000` is not in the sample data, so the lookup tool returns an error. A calculation such as `250 * 18` returns `4500`. The assistant's wording can vary.
+The four sample orders cover an in-transit order, a recently delivered order, an order still processing, and a delivered order outside the return window. Example data is in `tools.py`.
 
-## Run locally
+## Run it
 
-You need Python 3.10 or later and [Ollama](https://ollama.com/) installed. Pull the model:
+Install [Ollama](https://ollama.com/) and Python 3.10 or later. Download the model:
 
 ```bash
 ollama pull qwen3:4b
 ```
 
-From this project directory, create a virtual environment and install the dependencies:
+From the project directory, set up the Python environment:
 
 ```powershell
 python -m venv .venv
@@ -32,68 +31,70 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-On macOS or Linux, activate the environment with `source .venv/bin/activate`.
+On macOS or Linux, activate it with `source .venv/bin/activate`.
 
-Start the app:
+Start Aegis:
 
 ```bash
 python -m uvicorn app.main:app --reload
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Ollama needs to be running too. The first request can take a little longer while the model loads.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Ollama must be running locally too. The first message may take longer while the model loads.
 
-## What happens when you send a message
+## What the assistant can do
 
-The page sends the message to `POST /chat`. FastAPI checks that it is between 1 and 2,000 characters, then `agent.py` sends it and the tool definitions to Ollama. If the model asks to use a tool, Aegis runs `order_status` or `calculate` in Python and sends the result back to the model for its reply.
+| Tool | What it checks or records |
+| --- | --- |
+| `order_status` | Items, shipping status, estimated delivery, and demo tracking number |
+| `check_return_eligibility` | Whether a delivered order is within the sample shop's 30-day return window |
+| `request_return` | Adds an eligible return request with a short reason and `Pending review` status |
+| `request_order_change` | Records a requested change for an order in `Processing` or `Preparing` status |
 
-```text
-Browser → FastAPI → Ollama
-                       ├─ reply directly
-                       └─ call Python tool → Ollama → reply
-```
+These Python tools make the decisions about eligibility and order state. The model interprets the customer's message, calls a tool, and explains the result. It is instructed to describe requests as pending review, not as completed changes or approved refunds.
 
-`order_status` looks up IDs `1001`, `1002`, and `1003` in a Python dictionary. `calculate` parses an arithmetic expression and supports `+`, `-`, `*`, `/`, and unary minus. It uses Python's AST parser rather than `eval`.
+The order dates and days-since-delivery values are fixed sample data so the examples behave consistently. Return requests and change requests are stored in Python lists and disappear when the server restarts.
 
 ## API
 
-| Method | Path | What it does |
+| Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/` | Opens the chat page |
-| `POST` | `/chat` | Gets an assistant response |
-| `GET` | `/health` | Checks that FastAPI is responding |
-| `GET` | `/docs` | Opens FastAPI's interactive API docs |
+| `GET` | `/` | Shop support chat page |
+| `POST` | `/chat` | Send a support question |
+| `GET` | `/health` | Check whether FastAPI is responding |
+| `GET` | `/docs` | Interactive API documentation |
 
 Example request:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/chat \
   -H "Content-Type: application/json" \
-  -d '{"message":"What is the status of order 1002?"}'
+  -d '{"message":"Where is order AE-1042?"}'
 ```
 
-Example response (the exact wording may differ):
+The response is JSON containing the assistant's reply:
 
 ```json
-{"response":"Order 1002 is delayed."}
+{"response":"Order AE-1042 is in transit and is estimated to arrive on November 27, 2026."}
 ```
 
-The `/health` route only checks the web server. It does not check whether Ollama is available.
+The wording can vary. `/health` checks the web server, not the Ollama connection.
 
-## Files
+## Project files
 
 ```text
-app/main.py          FastAPI routes and request validation
-app/static/          Browser page, JavaScript, and CSS
-agent.py             Ollama setup and tool dispatch
-tools.py             Example orders and order lookup
-calculate.py         Restricted arithmetic tool
+app/main.py          FastAPI app and chat endpoint
+app/static/          Shop support page, browser code, and styles
+agent.py             Ollama prompt and support-tool dispatch
+tools.py             Sample orders, return checks, and request records
+calculate.py         Standalone restricted arithmetic example
 service.py           Direct Ollama prompt helper
-examples/            Small command-line examples
+examples/            Small command-line demos
 requirements.txt     Python dependencies
 ```
 
-The model name (`qwen3:4b`) and Ollama timeout (120 seconds) are set in `agent.py`.
+The model (`qwen3:4b`) and Ollama timeout are set in `agent.py`.
 
-## What this version does not do
+## Limits
 
-There is no database, persistent chat history, login, or connection to a real order system. The agent handles one tool-calling round per request. Ollama must be available locally, and model answers can be wrong, so this is for learning and demonstration only. No license has been selected yet.
+This is a portfolio and learning demo, not a live support system. It has no database, login, real shipping integration, or persistent history. Request records are in memory, and each chat request starts without earlier conversation context. The model may phrase a reply incorrectly, so the tool results and demo behavior should be checked before extending this into a real service.
+
