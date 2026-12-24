@@ -4,6 +4,8 @@ Aegis is a local demo of an AI assistant for a small online shop. It can look up
 
 The shop and customers are fictional. Requests stay in memory while the app is running; nothing is sent to a real store, carrier, or customer.
 
+![Aegis shop support page showing a live order tracking reply](docs/aegis-live.jpg)
+
 ## Try these
 
 ```text
