@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#f5f4ef">
   <meta name="description" content="Aegis helps with sample online shop orders, returns, and change requests.">
   <title>Aegis — Shop Support</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=1.2.0">
 </head>
 <body>
   <div class="page">
     <header class="site-header">
       <a class="wordmark" href="/" aria-label="Aegis home">AEGIS<span>.</span></a>
-      <div class="header-label">LOCAL SHOP SUPPORT DEMO</div>
+      <div class="header-label">SHOP SUPPORT</div>
       <a class="header-link" href="/docs">API DOCS <span>↗</span></a>
     </header>
 
@@ -22,12 +22,12 @@
         <h1>Help with an order,<br>without the <em>runaround.</em></h1>
         <div class="intro-bottom">
           <p>Ask about delivery, check whether an item can be returned, or leave a change request for review. Aegis checks the shop's sample order records and tells you what it found.</p>
-          <div class="project-index"><span>ORDERS</span><b>4 DEMO</b></div>
+          <div class="project-index"><span>STORAGE</span><b>SQLITE</b></div>
         </div>
       </section>
 
       <section class="workbench" aria-label="Try the Aegis agent">
-        <div class="workbench-heading"><div><span class="orange-square"></span><b>SHOP ASSISTANT</b><span class="subheading">Sample orders only</span></div><span class="model-tag">OLLAMA / QWEN3:4B</span></div>
+        <div class="workbench-heading"><div><span class="orange-square"></span><b>SHOP ASSISTANT</b><span class="subheading">Order support</span></div><button class="new-chat" id="new-chat" type="button">New chat</button></div>
         <div class="chat" id="conversation" aria-live="polite">
           <div class="agent-note" id="welcome"><span class="note-mark">A</span><p><b>Aegis</b><br>Hi. I can check delivery, look up the return window, or record a change request for an order. Try an order like AE-1042.</p></div>
           <div class="prompts" id="suggestions">
@@ -41,7 +41,7 @@
           <textarea id="message-input" rows="1" maxlength="2000" placeholder="Ask Aegis something…"></textarea>
           <div class="composer-actions"><span>Enter to send <i>·</i> Runs on your local Ollama model</span><button id="send-btn" type="submit">SEND <span>↗</span></button></div>
         </form>
-        <p class="fine-print">Demo orders are fictional. Change and return requests are recorded for review; they do not contact a real shop.</p>
+        <p class="fine-print">Return and change requests are saved for review.</p>
       </section>
 
       <section class="project-notes">
@@ -53,7 +53,7 @@
 
     <footer><span>AEGIS <b>·</b> BUILT WITH PYTHON</span><a href="/health">API HEALTH ↗</a></footer>
   </div>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=1.2.0" defer></script>
 </body>
 </html>
 

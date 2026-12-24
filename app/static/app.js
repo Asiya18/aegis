@@ -3,6 +3,9 @@ const input = document.querySelector("#message-input");
 const conversation = document.querySelector("#conversation");
 const sendButton = document.querySelector("#send-btn");
 const suggestions = document.querySelector("#suggestions");
+const newChat = document.querySelector("#new-chat");
+const conversationKey = "aegis.conversation";
+let conversationId = localStorage.getItem(conversationKey);
 
 function addMessage(role, message, state = "") {
   const row = document.createElement("div");
@@ -30,6 +33,7 @@ async function sendMessage(value) {
   input.value = "";
   input.style.height = "auto";
   sendButton.disabled = true;
+  newChat.disabled = true;
   sendButton.innerHTML = "WAIT <span>…</span>";
   const pending = addMessage("assistant", "Waiting for the local model…", "pending");
 
@@ -37,7 +41,7 @@ async function sendMessage(value) {
     const response = await fetch("/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ message, conversation_id: conversationId }),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -46,6 +50,8 @@ async function sendMessage(value) {
         : (data.detail || "The request could not be completed.");
       throw new Error(detail);
     }
+    conversationId = data.conversation_id;
+    localStorage.setItem(conversationKey, conversationId);
     pending.text.textContent = data.response || "The agent returned an empty response.";
     pending.bubble.classList.remove("pending");
   } catch (error) {
@@ -54,6 +60,7 @@ async function sendMessage(value) {
     pending.bubble.classList.add("error");
   } finally {
     sendButton.disabled = false;
+    newChat.disabled = false;
     sendButton.innerHTML = "SEND <span>↗</span>";
     input.focus();
   }
@@ -79,4 +86,27 @@ input.addEventListener("keydown", (event) => {
 document.querySelectorAll(".prompts button").forEach((button) => {
   button.addEventListener("click", () => sendMessage(button.dataset.prompt));
 });
+
+newChat.addEventListener("click", () => {
+  localStorage.removeItem(conversationKey);
+  window.location.reload();
+});
+
+async function restoreConversation() {
+  if (!conversationId) return;
+  try {
+    const response = await fetch(`/conversations/${encodeURIComponent(conversationId)}`);
+    if (!response.ok) throw new Error("Conversation unavailable");
+    const data = await response.json();
+    if (!data.messages.length) return;
+    document.querySelector("#welcome")?.remove();
+    suggestions.hidden = true;
+    data.messages.forEach(({ role, content }) => addMessage(role, content));
+  } catch {
+    localStorage.removeItem(conversationKey);
+    conversationId = null;
+  }
+}
+
+restoreConversation();
 

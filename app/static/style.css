@@ -37,12 +37,16 @@ h1 em { font-style: normal; color: var(--orange); }
 .orange-square { width: 7px; height: 7px; background: var(--orange); }
 .subheading { color: var(--muted); font-family: var(--sans); letter-spacing: 0; font-size: 11px; margin-left: 6px; }
 .model-tag { color: var(--muted); font-size: 8px; }
+.new-chat { border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 4px 9px; font: 10px var(--sans); cursor: pointer; }
+.new-chat:hover { border-color: var(--orange); }
+.new-chat:disabled { opacity: .55; cursor: wait; }
 .chat { min-height: 174px; padding: 22px 18px 17px; }
 .agent-note { display: flex; align-items: flex-start; gap: 12px; max-width: 590px; }
 .note-mark { border: 1px solid var(--orange); color: var(--orange); font-weight: 700; width: 27px; height: 27px; display: grid; place-items: center; flex: none; }
 .agent-note p { margin: 0; font-size: 12px; color: #5e5e55; }
 .agent-note p b { color: var(--ink); font-weight: 600; }
 .prompts { display: flex; gap: 8px; margin: 18px 0 0 39px; flex-wrap: wrap; }
+.prompts[hidden] { display: none; }
 .prompts button { border: 1px solid var(--line); background: transparent; color: #4c4c44; padding: 7px 10px; font: 11px var(--sans); cursor: pointer; }
 .prompts button span { color: var(--orange); margin-left: 8px; }
 .prompts button:hover { border-color: var(--orange); background: var(--soft-orange); }

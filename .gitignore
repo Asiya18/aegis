@@ -24,3 +24,7 @@ env/
 htmlcov/
 .coverage
 
+# Local SQLite data
+data/*.db
+data/*.db-*
+
